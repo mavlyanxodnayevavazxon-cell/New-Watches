@@ -1471,32 +1471,7 @@
       return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
     }
 
-    const PRODUCTS = [
-      {
-        id: 101,
-        brand: "CASIO G-SHOCK",
-        name: "Tactical Black & Yellow (WR 20BAR)",
-        category: "G-Shock",
-        badge: "100% SIFAT",
-        isPhotoCard: true,
-        price: 390000,
-        oldPrice: 480000,
-        description: "Mustahkam plastik korpus va sifatli kauchuk tasma bilan jihozlangan taktik G-Shock modeli. Qorong'uda ham aniq ko'rinadigan yorqin LED-podsvetka, mexanik zarbalardan himoyalovchi mustahkam orqa qopqoq, sekundomer, budilnik hamda kalendarga ega. 20 metrgacha suv o'tkazmaydi.",
-        specs: {
-          "Korpus va tasma": "Plastik korpus / Kauchuk",
-          "Suvdan himoya": "20 metrgacha (WR 20BAR)",
-          "Yoritish": "Yorqin LED-podsvetka",
-          "Funksiyalar": "Budilnik, Kalendar, Sekundomer"
-        },
-        colors: ["Qora / Sariq"],
-        fallbackImg: makeWatchSvg({ dialColor: '#0b1a14', bezelColor: '#eab308', handColor: '#4ade80', strapColor: '#111827', type: 'chrono', caseShape: 'round' }),
-        images: [
-          "images/gshock-yellow-1.jpg",
-          "images/gshock-yellow-2.jpg",
-          "images/gshock-yellow-3.jpg",
-          "images/gshock-yellow-4.jpg"
-        ]
-      },
+
       {
         id: 102,
         brand: "CASIO G-SHOCK",
@@ -1608,24 +1583,26 @@
           makeWatchSvg({ dialColor: '#091836', bezelColor: '#cbd5e1', handColor: '#f3dc8a', strapColor: '#1e293b', type: 'classic', caseShape: 'round' })
         ]
       },
-      {
+              {
         id: 3,
-        brand: "TISSOT",
-        name: "PRX Powermatic Chrono",
-        category: "Xronograf",
+        brand: "CASIO G-SHOCK",
+        name: "GA-900-1A Black",
+        category: "Sport",
         badge: "-15%",
-        isPhotoCard: false,
+        isPhotoCard: true,
         price: 1890000,
         oldPrice: 2200000,
-        description: "Uchta ishlaydigan xronograf siferblati, sekundomer funksiyasi va po'lat braslet.",
-        specs: { "Mexanizm": "Shveysariya Kvars", "Shisha": "Sapfir", "Suvdan himoya": "10 ATM", "Kafolat": "12 oy" },
-        colors: ["To'q ko'k", "Kumush / Ko'k"],
+        description: "Mustahkam zarbaga chidamli korpus, yorqin LED yoritish, budilnik, sekundomer va kalendar funksiyalariga ega sport soati.",
+        specs: { "Mexanizm": "Kvars (Analog-Raqamli)", "Korpus": "Zarbaga chidamli polimer", "Funksiyalar": "LED yoritish, Budilnik, Sekundomer, Kalendar", "Kafolat": "12 oy" },
+        colors: ["Qora"],
         images: [
-          makeWatchSvg({ dialColor: '#0a193b', bezelColor: '#cbd5e1', handColor: '#f3dc8a', strapColor: '#334155', type: 'chrono', caseShape: 'octa' }),
-          makeWatchSvg({ dialColor: '#060f24', bezelColor: '#d4af37', handColor: '#f3dc8a', strapColor: '#0f1c38', type: 'chrono', caseShape: 'octa' }),
-          makeWatchSvg({ dialColor: '#0d224f', bezelColor: '#e2e8f0', handColor: '#ffffff', strapColor: '#1e293b', type: 'classic', caseShape: 'octa' })
+          "uch1.png",
+          "uch2.png",
+          "uch3.png",
+          "uch4.png"
         ]
       },
+
       {
         id: 5,
         brand: "CARTIER",
