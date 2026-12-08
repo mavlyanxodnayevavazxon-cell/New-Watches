@@ -1744,13 +1744,10 @@
       if (cCards[0]) cCards[0].querySelector('.contact-sub').textContent = L.cInstaSub;
       if (cCards[1]) cCards[1].querySelector('.contact-sub').textContent = L.cTgSub;
       if (cCards[2]) {
-        cCards[2].querySelector('.contact-name').textContent = L.cUzumTitle;
-        cCards[2].querySelector('.contact-sub').textContent = L.cUzumSub;
+        cCards[2].querySelector('.contact-label').textContent = L.cPhoneLbl;
+        cCards[2].querySelector('.contact-sub').textContent = L.cPhoneSub;
       }
-      if (cCards[3]) {
-        cCards[3].querySelector('.contact-label').textContent = L.cPhoneLbl;
-        cCards[3].querySelector('.contact-sub').textContent = L.cPhoneSub;
-      }
+
       document.querySelectorAll('#viewContact .contact-hours-item').forEach((row, i) => {
         if (L.cHours[i]) {
           row.querySelector('span').textContent = L.cHours[i][0];
