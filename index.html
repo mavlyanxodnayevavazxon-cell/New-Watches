@@ -1849,14 +1849,6 @@
       setTimeout(() => el.classList.remove('show'), 2300);
     }
 
-        const CATEGORY_LIST = [
-      { key: "Barchasi", uz: "Barchasi", ru: "Все" },
-      { key: "Mexanik", uz: "Mexanik", ru: "Механические" },
-      { key: "Xronograf", uz: "Xronograf", ru: "Хронограф" },
-      { key: "Sport", uz: "Sport", ru: "Спорт" },
-      { key: "Klassik", uz: "Klassik", ru: "Классика" }
-    ];
-
 
     function renderCategories() {
       document.getElementById('categoryBar').innerHTML = CATEGORY_LIST.map(c => `
