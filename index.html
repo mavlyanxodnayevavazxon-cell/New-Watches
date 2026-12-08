@@ -1901,6 +1901,23 @@
       currentSlideIdx = (currentSlideIdx + dir + len) % len;
       renderGallery();
     }
+        // Rasmni barmoq bilan chapga-o'ngga surish (Swipe)
+    const galleryBox = document.querySelector('.gallery-main');
+    if (galleryBox) {
+      let touchStartX = 0;
+      galleryBox.addEventListener('touchstart', (e) => {
+        touchStartX = e.changedTouches[0].screenX;
+      }, { passive: true });
+
+      galleryBox.addEventListener('touchend', (e) => {
+        const touchEndX = e.changedTouches[0].screenX;
+        const diff = touchStartX - touchEndX;
+        if (Math.abs(diff) > 40) {
+          changeSlide(diff > 0 ? 1 : -1);
+        }
+      }, { passive: true });
+    }
+
 
     function renderColorChips() {
       document.getElementById('detailColors').innerHTML = currentProduct.colors.map(c => `
