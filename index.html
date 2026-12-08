@@ -1735,20 +1735,6 @@
       document.querySelector('.desktop-trust').innerHTML = L.desktopTrust;
       document.querySelector('.cart-btn-label').textContent = L.cartBtn;
 
-      document.querySelector('.hero .hero-tag').textContent = L.heroTag;
-      document.querySelector('.hero h1').textContent = L.heroTitle;
-      document.querySelector('.hero p').textContent = L.heroDesc;
-      const stats = document.querySelectorAll('.hero-stats span');
-      L.heroStats.forEach((html, i) => { if (stats[i]) stats[i].innerHTML = html; });
-
-      document.querySelector('.hero-aside-title').textContent = L.asideTitle;
-      document.querySelectorAll('.hero-aside-row').forEach((row, i) => {
-        if (L.asideRows[i]) {
-          row.querySelector('span').textContent = L.asideRows[i][0];
-          row.querySelector('strong').textContent = L.asideRows[i][1];
-        }
-      });
-
       document.getElementById('searchInput').placeholder = L.searchPh;
 
       document.querySelector('#viewContact .hero-tag').textContent = L.cTag;
