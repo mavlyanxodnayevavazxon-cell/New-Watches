@@ -13,7 +13,7 @@ from telebot.types import InlineKeyboardMarkup, InlineKeyboardButton, WebAppInfo
 # SHU 3 TA QATORNI TO'LDIRING:
 BOT_TOKEN = "9141247665:AAGFKsSradt-PDmC02GnHDbygjGu51xvnXk"
 ADMIN_CHAT_ID = "1936008389"
-WEB_APP_URL = "https://new-watchess.onrender.com"  # Render bergan ssilkani yozing
+WEB_APP_URL = "https://new-watches.onrender.com" 
 
 app = Flask(__name__)
 bot = telebot.TeleBot(BOT_TOKEN)
