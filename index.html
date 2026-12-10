@@ -2024,20 +2024,27 @@
     function closeModal(id) { document.getElementById(id).classList.remove('open'); }
     function closeIfBackdrop(e, id) { if (e.target.id === id) closeModal(id); }
 
-    async function submitOrder() {
-      const name = document.getElementById('custName').value.trim();
-      const phone = document.getElementById('custPhone').value.trim();
-      const region = document.getElementById('custRegion').value;
-      const address = document.getElementById('custAddress').value.trim();
-      const payment = document.getElementById('custPayment').value;
+async function submitOrder() {
+  const name = document.getElementById('custName').value.trim();
+  const phone = document.getElementById('custPhone').value.trim();
+  const region = document.getElementById('custRegion').value;
+  const address = document.getElementById('custAddress').value.trim();
+  const payment = (
+    (typeof selectedPayment !== 'undefined' && selectedPayment) ||
+    document.getElementById('custPayment')?.value ||
+    ''
+  ).trim().toLowerCase();
 
-      if (!name || phone.length < 7) { showToast(t().errForm); return; }
+  if (!name || phone.length < 7) { showToast(t().errForm); return; }
 
-      if (payment === 'Click' || payment === 'Payme') {
-        await startTelegramPay(payment);
-        return;
-      }
-  
+  if (payment.includes('click')) {
+    await startTelegramPay('click');
+    return;
+  }
+  if (payment.includes('payme')) {
+    await startTelegramPay('payme');
+    return;
+  }
 
       const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
       const orderPayload = {
