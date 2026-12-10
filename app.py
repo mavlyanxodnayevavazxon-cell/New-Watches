@@ -12,7 +12,7 @@ from telebot.types import InlineKeyboardMarkup, InlineKeyboardButton, WebAppInfo
 
 
 # SHU 3 TA QATORNI TO'LDIRING:
-BOT_TOKEN = os.environ["9141247665:AAGnQ2USidj_nIqm3Pjy1dbXgL-5Aiu2gLI"]
+BOT_TOKEN = os.environ["BOT_TOKEN"]
 ADMIN_CHAT_ID = "1936008389"
 WEB_APP_URL = "https://new-watches.onrender.com" 
 
