@@ -2037,6 +2037,7 @@
         await startTelegramPay(payment);
         return;
       }
+    }
 
       const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
       const orderPayload = {
