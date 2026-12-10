@@ -2031,7 +2031,12 @@
       const address = document.getElementById('custAddress').value.trim();
       const payment = document.getElementById('custPayment').value;
 
-      if (!name || phone.length < 7) { showToast(t().errForm); return; }
+      if (!name || phone.length < 7) { showToast(t().errForm); return;
+
+      if (payment === 'Click' || payment === 'Payme') {
+        await startTelegramPay(payment);
+        return;
+      }
 
       const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
       const orderPayload = {
@@ -2096,26 +2101,33 @@
     };
 
     function selectPayType(btn, value) {
-      document.querySelectorAll('.pay-btn').forEach(b => {
-        b.style.borderColor = 'rgba(255,255,255,0.15)';
-        b.style.background = 'rgba(255,255,255,0.04)';
-      });
-      btn.style.borderColor = '#e5c158';
-      btn.style.background = 'rgba(229, 193, 88, 0.14)';
+  document.querySelectorAll('.pay-btn').forEach(b => {
+    b.style.borderColor = 'rgba(255,255,255,0.15)';
+    b.style.background = 'rgba(255,255,255,0.04)';
+  });
+  btn.style.borderColor = '#e5c158';
+  btn.style.background = 'rgba(229, 193, 88, 0.14)';
 
-      const sel = document.getElementById('custPayment');
-      if (sel) sel.value = value;
+  const sel = document.getElementById('custPayment');
+  if (sel) sel.value = value;
+}
 
-      // Agar Click yoki Payme tanlansa, to'g'ridan-to'g'ri to'lov oynasini ochish
-      if (PAYMENT_URLS[value]) {
-        const url = PAYMENT_URLS[value];
-        if (window.Telegram?.WebApp?.openLink) {
-          window.Telegram.WebApp.openLink(url);
-        } else {
-          window.open(url, '_blank', 'noopener');
-        }
-      }
-    }
+async function startTelegramPay(selectedProvider) {
+  const tg = window.Telegram?.WebApp;
+  const res = await fetch('/api/payments/invoice', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ provider: selectedProvider }),
+  });
+  const data = await res.json();
+  if (!data.invoice_url) {
+    alert('Не удалось создать счёт');
+    return;
+  }
+  tg.openInvoice(data.invoice_url, (status) => {
+    console.log('invoice status:', status);
+  });
+}
 
   </script>
 </body>
