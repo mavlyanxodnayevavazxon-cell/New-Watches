@@ -2100,7 +2100,8 @@
       Payme: "https://payme.uz"
     };
 
-    function selectPayType(btn, value) {
+
+      function selectPayType(btn, value) {
   document.querySelectorAll('.pay-btn').forEach(b => {
     b.style.borderColor = 'rgba(255,255,255,0.15)';
     b.style.background = 'rgba(255,255,255,0.04)';
@@ -2128,7 +2129,6 @@ async function startTelegramPay(selectedProvider) {
     console.log('invoice status:', status);
   });
 }
-
-  </script>
+</script>
 </body>
 </html>
