@@ -2,6 +2,7 @@ import hashlib
 import hmac
 import json
 import os
+import requests
 import threading
 import urllib.request
 from urllib.parse import parse_qsl
@@ -11,7 +12,7 @@ from telebot.types import InlineKeyboardMarkup, InlineKeyboardButton, WebAppInfo
 
 
 # SHU 3 TA QATORNI TO'LDIRING:
-BOT_TOKEN = "9141247665:AAGFKsSradt-PDmC02GnHDbygjGu51xvnXk"
+BOT_TOKEN = os.environ["9141247665:AAGnQ2USidj_nIqm3Pjy1dbXgL-5Aiu2gLI"]
 ADMIN_CHAT_ID = "1936008389"
 WEB_APP_URL = "https://new-watches.onrender.com" 
 
