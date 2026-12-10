@@ -2031,13 +2031,13 @@
       const address = document.getElementById('custAddress').value.trim();
       const payment = document.getElementById('custPayment').value;
 
-      if (!name || phone.length < 7) { showToast(t().errForm); return;
+      if (!name || phone.length < 7) { showToast(t().errForm); return; }
 
       if (payment === 'Click' || payment === 'Payme') {
         await startTelegramPay(payment);
         return;
       }
-    }
+  
 
       const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
       const orderPayload = {
@@ -2116,19 +2116,30 @@
 
 async function startTelegramPay(selectedProvider) {
   const tg = window.Telegram?.WebApp;
-  const res = await fetch('/api/payments/invoice', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ provider: selectedProvider }),
-  });
-  const data = await res.json();
-  if (!data.invoice_url) {
-    alert('Не удалось создать счёт');
-    return;
+  try {
+    const res = await fetch('/api/payments/invoice', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ provider: selectedProvider }),
+    });
+    const text = await res.text();
+    let data = {};
+    try { data = JSON.parse(text); } catch {}
+
+    if (!res.ok || !data.invoice_url) {
+      alert('Invoice xato (' + res.status + '): ' + text.slice(0, 200));
+      return;
+    }
+    if (!tg || typeof tg.openInvoice !== 'function') {
+      alert('Telegram ichidan oching');
+      return;
+    }
+    tg.openInvoice(data.invoice_url, (status) => {
+      console.log('invoice status:', status);
+    });
+  } catch (err) {
+    alert('Tarmoq xatosi: ' + err.message);
   }
-  tg.openInvoice(data.invoice_url, (status) => {
-    console.log('invoice status:', status);
-  });
 }
 </script>
 </body>
