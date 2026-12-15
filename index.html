@@ -2204,7 +2204,7 @@
       if (existing) existing.qty += 1;
       else {
         cart.push({
-          id: currentProduct.id, brand: currentProduct.brand, name: currentProduct.name,
+          id: currentProduct.id, brand: currentProduct.brand || '', name: currentProduct.name,
           price: currentProduct.price, color: selectedColor, image: currentProduct.images[0],
           fallbackImg: currentProduct.fallbackImg || '', qty: 1
         });
@@ -2288,6 +2288,11 @@ async function submitOrder() {
   ).trim().toLowerCase();
 
   if (!name || phone.length < 7) { showToast(t().errForm); return; }
+        if (!cart || cart.length === 0) {
+        showToast("Savat bo'sh! Avval soat tanlang.");
+        return;
+      }
+
 
   if (payment.includes('click')) {
     await startTelegramPay('click');
