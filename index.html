@@ -2259,13 +2259,14 @@ async function startTelegramPay(selectedProvider) {
   }
 }
 </script>
+<!-- RASMNI TINIQ (HD) VA ERKIN YAQINLASHTIRISH OYNASI -->
+<div id="imgZoomOverlay" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.96); z-index:99999; overflow:auto; -webkit-overflow-scrolling:touch;">
+  <div id="zoomContainer" style="min-width:100%; min-height:100%; display:flex; align-items:center; justify-content:center; padding:20px 0 90px 0; box-sizing:border-box;">
+    <img id="zoomTargetImg" src="" alt="Zoom" style="max-width:94vw; max-height:78vh; object-fit:contain; display:block; margin:auto; user-select:none; -webkit-user-drag:none;" />
+  </div>
 
-  <!-- RASMNI TINIQ (HD) KATTALASHTIRISH OYNASI -->
-<div id="imgZoomOverlay" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.96); z-index:99999; overflow:auto; -webkit-overflow-scrolling:touch; align-items:center; justify-content:center;">
-  <img id="zoomTargetImg" src="" alt="Zoom" style="max-width:96vw; max-height:80vh; object-fit:contain; display:block; margin:auto; user-select:none; -webkit-user-drag:none;" />
-
-  <div style="position:fixed; bottom:24px; left:50%; transform:translateX(-50%); z-index:100001; display:flex; flex-direction:column; align-items:center; gap:8px; pointer-events:none;">
-    <div style="color:rgba(255,255,255,0.75); font-size:12px; background:rgba(0,0,0,0.6); padding:4px 12px; border-radius:20px;">Rasm ustiga bosing — kattalashadi</div>
+  <div style="position:fixed; bottom:20px; left:50%; transform:translateX(-50%); z-index:100001; display:flex; flex-direction:column; align-items:center; gap:8px; pointer-events:none;">
+    <div style="color:rgba(255,255,255,0.75); font-size:12px; background:rgba(0,0,0,0.65); padding:4px 12px; border-radius:20px;">Ikki barmoq bilan cho'zing yoki 2 marta bosing</div>
     <button type="button" onclick="closeZoomViewer()" style="pointer-events:auto; padding:10px 30px; border-radius:999px; border:1px solid rgba(255,255,255,0.35); background:#1e293b; color:#fff; font-size:15px; font-weight:600; cursor:pointer; box-shadow:0 4px 15px rgba(0,0,0,0.6);">✕ Yopish</button>
   </div>
 </div>
@@ -2273,58 +2274,91 @@ async function startTelegramPay(selectedProvider) {
 <script>
 (function() {
   const overlay = document.getElementById('imgZoomOverlay');
+  const container = document.getElementById('zoomContainer');
   const zoomImg = document.getElementById('zoomTargetImg');
   const mainImg = document.getElementById('detailMainImg');
-  let isZoomed = false;
 
-  function resetZoom() {
-    isZoomed = false;
-    overlay.style.display = 'flex';
-    zoomImg.style.maxWidth = '96vw';
-    zoomImg.style.maxHeight = '80vh';
-    zoomImg.style.width = 'auto';
-    zoomImg.style.height = 'auto';
-    zoomImg.style.cursor = 'zoom-in';
-    overlay.scrollTop = 0;
-    overlay.scrollLeft = 0;
-  }
+  let baseWidth = 0;
+  let currentScale = 1;
+  let startScale = 1;
+  let initialDist = 0;
+  let lastTap = 0;
 
-  function applyZoom() {
-    isZoomed = true;
-    overlay.style.display = 'block';
-    zoomImg.style.maxWidth = 'none';
-    zoomImg.style.maxHeight = 'none';
-    zoomImg.style.width = (window.innerWidth * 2.5) + 'px';
-    zoomImg.style.height = 'auto';
-    zoomImg.style.cursor = 'zoom-out';
-    setTimeout(() => {
-      overlay.scrollLeft = (zoomImg.offsetWidth - window.innerWidth) / 2;
-      overlay.scrollTop = (zoomImg.offsetHeight - window.innerHeight) / 2;
-    }, 20);
+  function applyRealSize(scale) {
+    currentScale = Math.min(Math.max(1, scale), 5);
+    if (currentScale <= 1.02) {
+      currentScale = 1;
+      zoomImg.style.maxWidth = '94vw';
+      zoomImg.style.maxHeight = '78vh';
+      zoomImg.style.width = 'auto';
+      zoomImg.style.height = 'auto';
+      container.style.display = 'flex';
+    } else {
+      if (!baseWidth) {
+        baseWidth = zoomImg.getBoundingClientRect().width || (window.innerWidth * 0.9);
+      }
+      container.style.display = 'block';
+      zoomImg.style.maxWidth = 'none';
+      zoomImg.style.maxHeight = 'none';
+      zoomImg.style.width = (baseWidth * currentScale) + 'px';
+      zoomImg.style.height = 'auto';
+    }
   }
 
   window.openZoomViewer = function(src) {
     if (!src) return;
+    currentScale = 1;
+    baseWidth = 0;
     zoomImg.src = src;
-    resetZoom();
+    applyRealSize(1);
+    overlay.style.display = 'block';
+    zoomImg.onload = function() {
+      baseWidth = zoomImg.getBoundingClientRect().width;
+    };
   };
 
   window.closeZoomViewer = function() {
     overlay.style.display = 'none';
     zoomImg.src = '';
+    currentScale = 1;
+    baseWidth = 0;
   };
 
   overlay.addEventListener('click', function(e) {
-    if (e.target === overlay && !isZoomed) {
+    if ((e.target === overlay || e.target === container) && currentScale === 1) {
       closeZoomViewer();
     }
   });
 
   zoomImg.addEventListener('click', function(e) {
     e.stopPropagation();
-    if (isZoomed) resetZoom();
-    else applyZoom();
+    const now = Date.now();
+    if (now - lastTap < 300) {
+      applyRealSize(currentScale > 1 ? 1 : 2.5);
+    }
+    lastTap = now;
   });
+
+  overlay.addEventListener('touchstart', function(e) {
+    if (e.touches.length === 2) {
+      initialDist = Math.hypot(
+        e.touches[0].clientX - e.touches[1].clientX,
+        e.touches[0].clientY - e.touches[1].clientY
+      );
+      startScale = currentScale;
+    }
+  }, { passive: true });
+
+  overlay.addEventListener('touchmove', function(e) {
+    if (e.touches.length === 2 && initialDist > 0) {
+      e.preventDefault();
+      const dist = Math.hypot(
+        e.touches[0].clientX - e.touches[1].clientX,
+        e.touches[0].clientY - e.touches[1].clientY
+      );
+      applyRealSize(startScale * (dist / initialDist));
+    }
+  }, { passive: false });
 
   if (mainImg) {
     mainImg.style.cursor = 'zoom-in';
@@ -2336,6 +2370,7 @@ async function startTelegramPay(selectedProvider) {
   }
 })();
 </script>
+
 
 
 
