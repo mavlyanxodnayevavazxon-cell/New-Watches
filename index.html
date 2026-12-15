@@ -2260,108 +2260,83 @@ async function startTelegramPay(selectedProvider) {
 }
 </script>
 
-  <!-- RASMNI KATTALASHTIRIB (ZOOM) KO'RISH OYNASI -->
-<div id="imgZoomOverlay" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.95); z-index:99999; touch-action:none; align-items:center; justify-content:center; overflow:hidden;">
-  <img id="zoomTargetImg" src="" alt="Zoom" style="max-width:95vw; max-height:78vh; object-fit:contain; transform-origin:center center; transition:transform 0.05s ease-out; user-select:none; -webkit-user-drag:none;" />
-  
-  <div style="position:fixed; bottom:24px; left:50%; transform:translateX(-50%); z-index:100001; display:flex; flex-direction:column; align-items:center; gap:10px;">
-    <div style="color:rgba(255,255,255,0.7); font-size:12px; pointer-events:none; text-align:center;">Ikki barmoq bilan yaqinlashtiring yoki 2 marta bosing</div>
-    <button onclick="closeZoomViewer()" style="padding:10px 28px; border-radius:999px; border:1px solid rgba(255,255,255,0.3); background:rgba(30,41,59,0.95); color:#fff; font-size:15px; font-weight:600; cursor:pointer; box-shadow:0 4px 15px rgba(0,0,0,0.5);">✕ Yopish</button>
+  <!-- RASMNI TINIQ (HD) KATTALASHTIRISH OYNASI -->
+<div id="imgZoomOverlay" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.96); z-index:99999; overflow:auto; -webkit-overflow-scrolling:touch; align-items:center; justify-content:center;">
+  <img id="zoomTargetImg" src="" alt="Zoom" style="max-width:96vw; max-height:80vh; object-fit:contain; display:block; margin:auto; user-select:none; -webkit-user-drag:none;" />
+
+  <div style="position:fixed; bottom:24px; left:50%; transform:translateX(-50%); z-index:100001; display:flex; flex-direction:column; align-items:center; gap:8px; pointer-events:none;">
+    <div style="color:rgba(255,255,255,0.75); font-size:12px; background:rgba(0,0,0,0.6); padding:4px 12px; border-radius:20px;">Rasm ustiga bosing — kattalashadi</div>
+    <button type="button" onclick="closeZoomViewer()" style="pointer-events:auto; padding:10px 30px; border-radius:999px; border:1px solid rgba(255,255,255,0.35); background:#1e293b; color:#fff; font-size:15px; font-weight:600; cursor:pointer; box-shadow:0 4px 15px rgba(0,0,0,0.6);">✕ Yopish</button>
   </div>
 </div>
 
 <script>
-  (function() {
-    const overlay = document.getElementById('imgZoomOverlay');
-    const zoomImg = document.getElementById('zoomTargetImg');
-    const mainImg = document.getElementById('detailMainImg');
+(function() {
+  const overlay = document.getElementById('imgZoomOverlay');
+  const zoomImg = document.getElementById('zoomTargetImg');
+  const mainImg = document.getElementById('detailMainImg');
+  let isZoomed = false;
 
-    let scale = 1, lastScale = 1;
-    let posX = 0, posY = 0, lastPosX = 0, lastPosY = 0;
-    let startX = 0, startY = 0, initialDist = 0;
-    let lastTap = 0;
+  function resetZoom() {
+    isZoomed = false;
+    overlay.style.display = 'flex';
+    zoomImg.style.maxWidth = '96vw';
+    zoomImg.style.maxHeight = '80vh';
+    zoomImg.style.width = 'auto';
+    zoomImg.style.height = 'auto';
+    zoomImg.style.cursor = 'zoom-in';
+    overlay.scrollTop = 0;
+    overlay.scrollLeft = 0;
+  }
 
-    function updateTransform() {
-      zoomImg.style.transform = `translate(${posX}px, ${posY}px) scale(${scale})`;
+  function applyZoom() {
+    isZoomed = true;
+    overlay.style.display = 'block';
+    zoomImg.style.maxWidth = 'none';
+    zoomImg.style.maxHeight = 'none';
+    zoomImg.style.width = (window.innerWidth * 2.5) + 'px';
+    zoomImg.style.height = 'auto';
+    zoomImg.style.cursor = 'zoom-out';
+    setTimeout(() => {
+      overlay.scrollLeft = (zoomImg.offsetWidth - window.innerWidth) / 2;
+      overlay.scrollTop = (zoomImg.offsetHeight - window.innerHeight) / 2;
+    }, 20);
+  }
+
+  window.openZoomViewer = function(src) {
+    if (!src) return;
+    zoomImg.src = src;
+    resetZoom();
+  };
+
+  window.closeZoomViewer = function() {
+    overlay.style.display = 'none';
+    zoomImg.src = '';
+  };
+
+  overlay.addEventListener('click', function(e) {
+    if (e.target === overlay && !isZoomed) {
+      closeZoomViewer();
     }
+  });
 
-    window.openZoomViewer = function(src) {
-      if (!src) return;
-      scale = 1; lastScale = 1;
-      posX = 0; posY = 0; lastPosX = 0; lastPosY = 0;
-      zoomImg.src = src;
-      updateTransform();
-      overlay.style.display = 'flex';
-    };
+  zoomImg.addEventListener('click', function(e) {
+    e.stopPropagation();
+    if (isZoomed) resetZoom();
+    else applyZoom();
+  });
 
-    window.closeZoomViewer = function() {
-      overlay.style.display = 'none';
-      zoomImg.src = '';
-    };
-
-    // Qora fonga bosganda ham yopilishi uchun (agar rasm kattalashtirilmagan bo'lsa)
-    overlay.addEventListener('click', function(e) {
-      if (e.target === overlay && scale === 1) {
-        closeZoomViewer();
+  if (mainImg) {
+    mainImg.style.cursor = 'zoom-in';
+    mainImg.addEventListener('click', function() {
+      if (this.src && this.style.display !== 'none') {
+        openZoomViewer(this.src);
       }
     });
-
-    if (mainImg) {
-      mainImg.style.cursor = 'zoom-in';
-      mainImg.addEventListener('click', function() {
-        if (this.src && this.style.display !== 'none') {
-          openZoomViewer(this.src);
-        }
-      });
-    }
-
-    overlay.addEventListener('touchstart', (e) => {
-      if (e.target.tagName === 'BUTTON') return;
-      if (e.touches.length === 2) {
-        initialDist = Math.hypot(
-          e.touches[0].pageX - e.touches[1].pageX,
-          e.touches[0].pageY - e.touches[1].pageY
-        );
-        lastScale = scale;
-      } else if (e.touches.length === 1) {
-        const now = Date.now();
-        if (now - lastTap < 300) {
-          scale = scale > 1 ? 1 : 2.5;
-          posX = 0; posY = 0;
-          lastScale = scale; lastPosX = 0; lastPosY = 0;
-          updateTransform();
-        }
-        lastTap = now;
-        startX = e.touches[0].pageX - lastPosX;
-        startY = e.touches[0].pageY - lastPosY;
-      }
-    }, { passive: false });
-
-    overlay.addEventListener('touchmove', (e) => {
-      if (e.target.tagName === 'BUTTON') return;
-      e.preventDefault();
-      if (e.touches.length === 2 && initialDist > 0) {
-        const currentDist = Math.hypot(
-          e.touches[0].pageX - e.touches[1].pageX,
-          e.touches[0].pageY - e.touches[1].pageY
-        );
-        scale = Math.min(Math.max(1, lastScale * (currentDist / initialDist)), 5);
-        if (scale === 1) { posX = 0; posY = 0; }
-        updateTransform();
-      } else if (e.touches.length === 1 && scale > 1) {
-        posX = e.touches[0].pageX - startX;
-        posY = e.touches[0].pageY - startY;
-        updateTransform();
-      }
-    }, { passive: false });
-
-    overlay.addEventListener('touchend', () => {
-      lastScale = scale;
-      lastPosX = posX;
-      lastPosY = posY;
-    });
-  })();
+  }
+})();
 </script>
+
 
 
 </body>
