@@ -1934,7 +1934,7 @@
         const p = getLocProduct(raw);
         const firstMedia = p.images[0] || '';
         const mediaHtml = isVideoUrl(firstMedia)
-          ? `<video class="${p.isPhotoCard ? 'cover-photo' : 'contain-photo'}" src="${firstMedia}" autoplay loop muted playsinline style="width:100%; height:100%; object-fit:cover;"></video>`
+                  ? `<video class="${p.isPhotoCard ? 'cover-photo' : 'contain-photo'}" src="${firstMedia}" autoplay loop muted playsinline onloadedmetadata="this.muted=true" onplay="this.muted=true" style="width:100%; height:100%; object-fit:cover;"></video>`
           : `<img class="${p.isPhotoCard ? 'cover-photo' : 'contain-photo'}" src="${firstMedia}" alt="${p.name}" loading="lazy" onerror="imgFallback(this, '${p.fallbackImg || ''}')" />`;
 
         return `
@@ -2127,7 +2127,11 @@
       renderCartItems();
     }
 
-    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+        function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+      document.querySelectorAll('#' + id + ' video').forEach(v => { v.pause(); v.remove(); });
+    }
+
     function closeIfBackdrop(e, id) { if (e.target.id === id) closeModal(id); }
 
 async function submitOrder() {
@@ -2255,5 +2259,96 @@ async function startTelegramPay(selectedProvider) {
   }
 }
 </script>
+  <!-- RASMNI KATTALASHTIRIB (ZOOM) KO'RISH OYNASI -->
+<div id="imgZoomOverlay" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.95); z-index:99999; touch-action:none; align-items:center; justify-content:center; overflow:hidden;">
+  <button onclick="closeZoomViewer()" style="position:absolute; top:18px; right:18px; z-index:100000; width:40px; height:40px; border-radius:50%; border:none; background:rgba(255,255,255,0.2); color:#fff; font-size:22px; cursor:pointer;">✕</button>
+  <div style="position:absolute; bottom:20px; left:50%; transform:translateX(-50%); color:rgba(255,255,255,0.7); font-size:13px; pointer-events:none; text-align:center;">Ikki barmoq bilan yaqinlashtiring yoki 2 marta bosing</div>
+  <img id="zoomTargetImg" src="" alt="Zoom" style="max-width:95vw; max-height:85vh; object-fit:contain; transform-origin:center center; transition:transform 0.05s ease-out; user-select:none; -webkit-user-drag:none;" />
+</div>
+
+<script>
+  (function() {
+    const overlay = document.getElementById('imgZoomOverlay');
+    const zoomImg = document.getElementById('zoomTargetImg');
+    const mainImg = document.getElementById('detailMainImg');
+
+    let scale = 1, lastScale = 1;
+    let posX = 0, posY = 0, lastPosX = 0, lastPosY = 0;
+    let startX = 0, startY = 0, initialDist = 0;
+    let lastTap = 0;
+
+    function updateTransform() {
+      zoomImg.style.transform = `translate(${posX}px, ${posY}px) scale(${scale})`;
+    }
+
+    window.openZoomViewer = function(src) {
+      if (!src) return;
+      scale = 1; lastScale = 1;
+      posX = 0; posY = 0; lastPosX = 0; lastPosY = 0;
+      zoomImg.src = src;
+      updateTransform();
+      overlay.style.display = 'flex';
+    };
+
+    window.closeZoomViewer = function() {
+      overlay.style.display = 'none';
+      zoomImg.src = '';
+    };
+
+    if (mainImg) {
+      mainImg.style.cursor = 'zoom-in';
+      mainImg.addEventListener('click', function() {
+        if (this.src && this.style.display !== 'none') {
+          openZoomViewer(this.src);
+        }
+      });
+    }
+
+    overlay.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 2) {
+        initialDist = Math.hypot(
+          e.touches[0].pageX - e.touches[1].pageX,
+          e.touches[0].pageY - e.touches[1].pageY
+        );
+        lastScale = scale;
+      } else if (e.touches.length === 1) {
+        const now = Date.now();
+        if (now - lastTap < 300) {
+          scale = scale > 1 ? 1 : 2.5;
+          posX = 0; posY = 0;
+          lastScale = scale; lastPosX = 0; lastPosY = 0;
+          updateTransform();
+        }
+        lastTap = now;
+        startX = e.touches[0].pageX - lastPosX;
+        startY = e.touches[0].pageY - lastPosY;
+      }
+    }, { passive: false });
+
+    overlay.addEventListener('touchmove', (e) => {
+      e.preventDefault();
+      if (e.touches.length === 2 && initialDist > 0) {
+        const currentDist = Math.hypot(
+          e.touches[0].pageX - e.touches[1].pageX,
+          e.touches[0].pageY - e.touches[1].pageY
+        );
+        scale = Math.min(Math.max(1, lastScale * (currentDist / initialDist)), 5);
+        if (scale === 1) { posX = 0; posY = 0; }
+        updateTransform();
+      } else if (e.touches.length === 1 && scale > 1) {
+        posX = e.touches[0].pageX - startX;
+        posY = e.touches[0].pageY - startY;
+        updateTransform();
+      }
+    }, { passive: false });
+
+    overlay.addEventListener('touchend', () => {
+      lastScale = scale;
+      lastPosX = posX;
+      lastPosY = posY;
+    });
+  })();
+</script>
+
 </body>
 </html>
