@@ -104,7 +104,7 @@ def receive_order():
     total = data.get("total", 0)
 
     items_text = "\n".join(
-        f"• <b>{i['brand']} {i['name']}</b> ({i['color']}) × {i['qty']} = {i['price'] * i['qty']:,} so'm".replace(",", " ")
+        f"• <b>{i.get('brand', '')} {i['name']}</b> ({i['color']}) × {i['qty']} = {i['price'] * i['qty']:,} so'm".replace(",", " ")
         for i in items
     )
     user_link = f"@{tg_user['username']}" if tg_user.get("username") else f"ID: {tg_user.get('id', 'Noma`lum')}"
