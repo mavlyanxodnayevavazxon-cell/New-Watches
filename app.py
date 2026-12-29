@@ -154,12 +154,12 @@ def receive_order():
         f"• <b>{i.get('brand', '')} {i['name']}</b> ({i['color']}) × {i['qty']} = {i['price'] * i['qty']:,} so'm".replace(",", " ")
         for i in items
     )
-        with sqlite3.connect(DB_PATH) as conn:
-        cur = conn.execute(
-            "INSERT INTO orders (tg_user_id, customer_name, phone, region, address, payment_method, items_text, total_uzs, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
-            (str(tg_user.get("id", "")), cust.get("name"), cust.get("phone"), cust.get("region"), cust.get("address") or "-", cust.get("payment"), items_text, int(total), int(time.time()))
-        )
-        order_id = cur.lastrowid
+    with sqlite3.connect(DB_PATH) as conn:
+    cur = conn.execute(
+        "INSERT INTO orders (tg_user_id, customer_name, phone, region, address, payment_method, items_text, total_uzs, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        (str(tg_user.get("id", "")), cust.get("name"), cust.get("phone"), cust.get("region"), cust.get("address") or "-", cust.get("payment"), items_text, int(total), int(time.time()))
+    )
+    order_id = cur.lastrowid
 
     payment = (cust.get("payment") or "").lower()
     payment_url = None
