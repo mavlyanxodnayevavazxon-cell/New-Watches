@@ -1,3 +1,6 @@
+import base64
+import sqlite3
+import time
 import hashlib
 import hmac 
 import json
@@ -5,7 +8,7 @@ import os
 import requests
 import threading
 import urllib.request
-from urllib.parse import parse_qsl
+from urllib.parse import parse_qsl, urlencode
 from flask import Flask, jsonify, request, send_from_directory
 import telebot
 from telebot.types import InlineKeyboardMarkup, InlineKeyboardButton, WebAppInfo
@@ -15,6 +18,37 @@ from telebot.types import InlineKeyboardMarkup, InlineKeyboardButton, WebAppInfo
 BOT_TOKEN = os.environ["BOT_TOKEN"]
 ADMIN_CHAT_ID = "1936008389"
 WEB_APP_URL = "https://new-watches.onrender.com" 
+
+PAYME_MERCHANT_ID = os.environ.get("PAYME_MERCHANT_ID", "")
+PAYME_SECRET_KEY = os.environ.get("PAYME_SECRET_KEY", "")
+
+CLICK_SERVICE_ID = os.environ.get("CLICK_SERVICE_ID", "")
+CLICK_MERCHANT_ID = os.environ.get("CLICK_MERCHANT_ID", "")
+CLICK_SECRET_KEY = os.environ.get("CLICK_SECRET_KEY", "")
+
+DB_PATH = "orders.db"
+
+def init_db():
+    with sqlite3.connect(DB_PATH) as conn:
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS orders (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                tg_user_id TEXT,
+                customer_name TEXT,
+                phone TEXT,
+                region TEXT,
+                address TEXT,
+                payment_method TEXT,
+                items_text TEXT,
+                total_uzs INTEGER,
+                status TEXT DEFAULT 'pending',
+                payme_tx_id TEXT,
+                created_at INTEGER
+            )
+        """)
+
+init_db()
+
 
 app = Flask(__name__)
 bot = telebot.TeleBot(BOT_TOKEN)
@@ -76,6 +110,19 @@ def tg_send_message(chat_id: str | int, text: str):
     req = urllib.request.Request(url, data=payload, headers={"Content-Type": "application/json"})
     urllib.request.urlopen(req, timeout=10)
 
+def notify_order_paid(order_id: int, provider: str):
+    with sqlite3.connect(DB_PATH) as conn:
+        conn.row_factory = sqlite3.Row
+        order = conn.execute("SELECT * FROM orders WHERE id = ?", (order_id,)).fetchone()
+        if not order or order["status"] == "paid":
+            return
+        conn.execute("UPDATE orders SET status = 'paid' WHERE id = ?", (order_id,))
+
+    tg_send_message(ADMIN_CHAT_ID, f"✅ <b>TO'LOV QABUL QILINDI ({provider}) — #{order['id']}</b>\n💰 Summa: {order['total_uzs']:,} so'm".replace(",", " "))
+    if order["tg_user_id"]:
+        tg_send_message(order["tg_user_id"], f"✅ Buyurtmangiz (#{order['id']}) uchun to'lov qabul qilindi!")
+
+
 
 @app.route("/")
 def home():
@@ -107,6 +154,22 @@ def receive_order():
         f"• <b>{i.get('brand', '')} {i['name']}</b> ({i['color']}) × {i['qty']} = {i['price'] * i['qty']:,} so'm".replace(",", " ")
         for i in items
     )
+        with sqlite3.connect(DB_PATH) as conn:
+        cur = conn.execute(
+            "INSERT INTO orders (tg_user_id, customer_name, phone, region, address, payment_method, items_text, total_uzs, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            (str(tg_user.get("id", "")), cust.get("name"), cust.get("phone"), cust.get("region"), cust.get("address") or "-", cust.get("payment"), items_text, int(total), int(time.time()))
+        )
+        order_id = cur.lastrowid
+
+    payment = (cust.get("payment") or "").lower()
+    payment_url = None
+    if "payme" in payment and PAYME_MERCHANT_ID:
+        params = f"m={PAYME_MERCHANT_ID};ac.order_id={order_id};a={int(total) * 100};c={WEB_APP_URL}"
+        payment_url = "https://paycom.uz" + base64.b64encode(params.encode()).decode()
+    elif "click" in payment and CLICK_SERVICE_ID and CLICK_MERCHANT_ID:
+        query = urlencode({"service_id": CLICK_SERVICE_ID, "merchant_id": CLICK_MERCHANT_ID, "amount": int(total), "transaction_param": order_id, "return_url": WEB_APP_URL})
+        payment_url = f"https://click.uz?{query}"
+
     user_link = f"@{tg_user['username']}" if tg_user.get("username") else f"ID: {tg_user.get('id', 'Noma`lum')}"
 
     admin_msg = (
@@ -131,7 +194,127 @@ def receive_order():
     except Exception as e:
         return jsonify({"ok": False, "error": str(e)}), 500
 
-    return jsonify({"ok": True})
+        return jsonify({"ok": True, "order_id": order_id, "payment_url": payment_url})
+
+
+@app.route("/api/payme", methods=["POST"])
+def payme_webhook():
+    auth = request.headers.get("Authorization", "")
+    if not auth.startswith("Basic ") or not PAYME_SECRET_KEY:
+        return jsonify({"error": {"code": -32504, "message": "Unauthorized"}})
+
+    try:
+        decoded = base64.b64decode(auth.split(" ", 1)[1]).decode("utf-8")
+        _, password = decoded.split(":", 1)
+        if password != PAYME_SECRET_KEY:
+            return jsonify({"error": {"code": -32504, "message": "Invalid key"}})
+    except Exception:
+        return jsonify({"error": {"code": -32504, "message": "Auth error"}})
+
+    body = request.get_json(silent=True) or {}
+    method = body.get("method")
+    params = body.get("params", {})
+    req_id = body.get("id")
+    order_id = params.get("account", {}).get("order_id")
+
+    if method == "CheckPerformTransaction":
+        with sqlite3.connect(DB_PATH) as conn:
+            conn.row_factory = sqlite3.Row
+            order = conn.execute("SELECT * FROM orders WHERE id = ?", (order_id,)).fetchone()
+        if not order:
+            return jsonify({"id": req_id, "error": {"code": -31050, "message": {"uz": "Buyurtma topilmadi"}}})
+        if int(params.get("amount", 0)) != order["total_uzs"] * 100:
+            return jsonify({"id": req_id, "error": {"code": -31001, "message": {"uz": "Summa noto'g'ri"}}})
+        return jsonify({"id": req_id, "result": {"allow": True}})
+
+    elif method == "CreateTransaction":
+        tx_id = params.get("id")
+        with sqlite3.connect(DB_PATH) as conn:
+            conn.row_factory = sqlite3.Row
+            order = conn.execute("SELECT * FROM orders WHERE id = ?", (order_id,)).fetchone()
+            if not order:
+                return jsonify({"id": req_id, "error": {"code": -31050, "message": {"uz": "Buyurtma topilmadi"}}})
+            conn.execute("UPDATE orders SET payme_tx_id = ? WHERE id = ?", (tx_id, order_id))
+        return jsonify({"id": req_id, "result": {"create_time": params.get("time"), "transaction": str(order_id), "state": 1}})
+
+    elif method == "PerformTransaction":
+        tx_id = params.get("id")
+        with sqlite3.connect(DB_PATH) as conn:
+            conn.row_factory = sqlite3.Row
+            order = conn.execute("SELECT * FROM orders WHERE payme_tx_id = ?", (tx_id,)).fetchone()
+        if not order:
+            return jsonify({"id": req_id, "error": {"code": -31003, "message": {"uz": "Tranzaksiya topilmadi"}}})
+        notify_order_paid(order["id"], "Payme")
+        return jsonify({"id": req_id, "result": {"transaction": str(order["id"]), "perform_time": int(time.time() * 1000), "state": 2}})
+
+    elif method == "CancelTransaction":
+        return jsonify({"id": req_id, "result": {"transaction": str(params.get("id")), "cancel_time": int(time.time() * 1000), "state": -1}})
+
+    elif method == "CheckTransaction":
+        return jsonify({"id": req_id, "result": {"create_time": int(time.time() * 1000), "perform_time": 0, "cancel_time": 0, "transaction": str(params.get("id")), "state": 1}})
+
+    return jsonify({"id": req_id, "error": {"code": -32601, "message": "Method not found"}})
+
+
+def verify_click_sign(form_data, is_complete=False):
+    sign_str = (
+        f"{form_data.get('click_trans_id', '')}"
+        f"{form_data.get('service_id', '')}"
+        f"{CLICK_SECRET_KEY}"
+        f"{form_data.get('merchant_trans_id', '')}"
+        f"{form_data.get('merchant_prepare_id', '') if is_complete else ''}"
+        f"{form_data.get('amount', '')}"
+        f"{form_data.get('action', '')}"
+        f"{form_data.get('sign_time', '')}"
+    )
+    return hashlib.md5(sign_str.encode("utf-8")).hexdigest() == form_data.get("sign_string")
+
+
+@app.route("/api/click/prepare", methods=["POST"])
+def click_prepare():
+    f = request.form
+    if not CLICK_SECRET_KEY or not verify_click_sign(f, is_complete=False):
+        return jsonify({"error": -1, "error_note": "SIGN CHECK FAILED!"})
+
+    order_id = f.get("merchant_trans_id")
+    with sqlite3.connect(DB_PATH) as conn:
+        conn.row_factory = sqlite3.Row
+        order = conn.execute("SELECT * FROM orders WHERE id = ?", (order_id,)).fetchone()
+
+    if not order:
+        return jsonify({"error": -5, "error_note": "Order not found"})
+    if float(f.get("amount", 0)) != float(order["total_uzs"]):
+        return jsonify({"error": -2, "error_note": "Incorrect parameter amount"})
+
+    return jsonify({
+        "click_trans_id": f.get("click_trans_id"),
+        "merchant_trans_id": order_id,
+        "merchant_prepare_id": order_id,
+        "error": 0,
+        "error_note": "Success",
+    })
+
+
+@app.route("/api/click/complete", methods=["POST"])
+def click_complete():
+    f = request.form
+    if not CLICK_SECRET_KEY or not verify_click_sign(f, is_complete=True):
+        return jsonify({"error": -1, "error_note": "SIGN CHECK FAILED!"})
+
+    order_id = f.get("merchant_trans_id")
+    if int(f.get("error", 0)) < 0:
+        return jsonify({"error": -9, "error_note": "Transaction cancelled"})
+
+    notify_order_paid(int(order_id), "Click")
+    return jsonify({
+        "click_trans_id": f.get("click_trans_id"),
+        "merchant_trans_id": order_id,
+        "merchant_confirm_id": order_id,
+        "error": 0,
+        "error_note": "Success",
+    })
+
+
 
 
 if __name__ == "__main__":
