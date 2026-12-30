@@ -2294,14 +2294,6 @@ async function submitOrder() {
       }
 
 
-  if (payment.includes('click')) {
-    await startTelegramPay('click');
-    return;
-  }
-  if (payment.includes('payme')) {
-    await startTelegramPay('payme');
-    return;
-  }
 
       const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
       const orderPayload = {
