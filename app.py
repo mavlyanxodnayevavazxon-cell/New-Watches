@@ -19,8 +19,8 @@ BOT_TOKEN = os.environ["BOT_TOKEN"]
 ADMIN_CHAT_ID = "1936008389"
 WEB_APP_URL = "https://new-watches.onrender.com" 
 
-PAYME_MERCHANT_ID = os.environ.get("PAYME_MERCHANT_ID", "")
-PAYME_SECRET_KEY = os.environ.get("PAYME_SECRET_KEY", "")
+PAYME_MERCHANT_ID = os.environ.get("PAYME_MERCHANT_ID") or "6b34e7a430f989e18f569734"
+PAYME_SECRET_KEY = os.environ.get("PAYME_SECRET_KEY") or "SMbt#WGRIj2X3YtoWP5CD0O?WjdOARp25IAJ"
 
 CLICK_SERVICE_ID = os.environ.get("CLICK_SERVICE_ID", "")
 CLICK_MERCHANT_ID = os.environ.get("CLICK_MERCHANT_ID", "")
