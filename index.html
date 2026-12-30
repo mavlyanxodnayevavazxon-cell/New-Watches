@@ -2321,13 +2321,10 @@ async function submitOrder() {
       saveCart();
       closeModal('cartModal');
       if (data.payment_url) {
-        if (tg && typeof tg.openLink === 'function') {
-          tg.openLink(data.payment_url);
-        } else {
-          window.location.href = data.payment_url;
-        }
+        window.location.assign(data.payment_url);
         return;
       }
+
       showToast(t().okOrder);
       if (tg) setTimeout(() => tg.close(), 1200);
       return;
