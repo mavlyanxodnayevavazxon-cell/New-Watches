@@ -165,10 +165,10 @@ def receive_order():
     payment_url = None
     if "payme" in payment and PAYME_MERCHANT_ID:
         params = f"m={PAYME_MERCHANT_ID};ac.order_id={order_id};a={int(total) * 100};c={WEB_APP_URL}"
-        payment_url = "https://paycom.uz" + base64.b64encode(params.encode()).decode()
+        payment_url = "https://test.paycom.uz/" + base64.b64encode(params.encode()).decode()
     elif "click" in payment and CLICK_SERVICE_ID and CLICK_MERCHANT_ID:
         query = urlencode({"service_id": CLICK_SERVICE_ID, "merchant_id": CLICK_MERCHANT_ID, "amount": int(total), "transaction_param": order_id, "return_url": WEB_APP_URL})
-        payment_url = f"https://click.uz?{query}"
+        payment_url = f"https://my.click.uz/services/pay?{query}"
 
     user_link = f"@{tg_user['username']}" if tg_user.get("username") else f"ID: {tg_user.get('id', 'Noma`lum')}"
 
