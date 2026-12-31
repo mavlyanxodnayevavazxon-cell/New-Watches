@@ -19,8 +19,8 @@ BOT_TOKEN = os.environ["BOT_TOKEN"]
 ADMIN_CHAT_ID = "8218407629"
 WEB_APP_URL = "https://new-watches.onrender.com" 
 
-PAYME_MERCHANT_ID = os.environ.get("PAYME_MERCHANT_ID") or "6b34e7a430f989e18f569734"
-PAYME_SECRET_KEY = os.environ.get("PAYME_SECRET_KEY") or "SMbt#WGRIj2X3YtoWP5CD0O?WjdOARp25IAJ"
+PAYME_MERCHANT_ID = "6b34e7a430f989e18f569734"
+PAYME_SECRET_KEY = "SMbt#WGRIj2X3YtoWP5CD0O?WjdOARp25IAJ"
 
 CLICK_SERVICE_ID = os.environ.get("CLICK_SERVICE_ID", "")
 CLICK_MERCHANT_ID = os.environ.get("CLICK_MERCHANT_ID", "")
@@ -186,11 +186,25 @@ def receive_order():
     try:
         if "BU_YERGA" not in BOT_TOKEN and "BU_YERGA" not in ADMIN_CHAT_ID:
             tg_send_message(ADMIN_CHAT_ID, admin_msg)
-            if tg_user.get("id"):
+                    if tg_user.get("id"):
+            if payment_url:
+                pay_markup = {"inline_keyboard": [[{"text": "💳 To'lovni amalga oshirish", "url": payment_url}]]}
+                requests.post(
+                    "https://telegram.org" + BOT_TOKEN + "/sendMessage",
+                    json={
+                        "chat_id": tg_user["id"],
+                        "text": f"💳 <b>Buyurtma #{order_id} tayyor!</b>\n\nJami summa: <b>{total:,} so'm</b>\nTo'lovni yakunlash uchun quyidagi tugmani bosing:".replace(",", " "),
+                        "parse_mode": "HTML",
+                        "reply_markup": pay_markup
+                    },
+                    timeout=10
+                )
+            else:
                 tg_send_message(
                     tg_user["id"],
-                    f"✅ <b>Buyurtmangiz qabul qilindi!</b>\n\nTez orada <b>New Watches</b> menejeri siz bilan bog'lanadi.\nJami: <b>{total:,} so'm</b>".replace(",", " ")
+                    f"✅ <b>Buyurtmangiz qabul qilindi!</b>\n\nTez orada <b>New Watches</b> menejeri siz bilan bog'lanadi.\nJami: {total:,} so'm".replace(",", " ")
                 )
+
     except Exception as e:
         return jsonify({"ok": False, "error": str(e)}), 500
 
