@@ -200,11 +200,12 @@ try:
                     },
                     timeout=10
                 )
-            else:
-                tg_send_message(
-                    tg_user["id"],
-                    f"✅ <b>Buyurtmangiz qabul qilindi!</b>\n\nTez orada <b>New Watches</b> menejeri siz bilan bog'lanadi.\nJami: {total:,} so'm".replace(",", " ")
-                )
+
+                else:
+                ok_text = f"✅ <b>Buyurtmangiz qabul qilindi!</b>\nJami: {total:,} so'm".replace(",", " ")
+                tg_send_message(tg_user["id"], ok_text)
+
+    
 
 
     except Exception as e:
