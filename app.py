@@ -16,7 +16,7 @@ from telebot.types import InlineKeyboardMarkup, InlineKeyboardButton, WebAppInfo
 
 # SHU 3 TA QATORNI TO'LDIRING:
 BOT_TOKEN = os.environ["BOT_TOKEN"]
-ADMIN_CHAT_ID = "1936008389"
+ADMIN_CHAT_ID = "8218407629"
 WEB_APP_URL = "https://new-watches.onrender.com" 
 
 PAYME_MERCHANT_ID = os.environ.get("PAYME_MERCHANT_ID") or "6b34e7a430f989e18f569734"
