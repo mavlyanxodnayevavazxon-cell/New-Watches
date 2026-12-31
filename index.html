@@ -2282,7 +2282,6 @@ async function submitOrder() {
   const region = document.getElementById('custRegion').value;
   const address = document.getElementById('custAddress').value.trim();
   const activePayBtn = document.querySelector('.pay-btn.active');
-  const activePayBtn = document.querySelector('.pay-btn.active');
   const payment = (
     (activePayBtn && (activePayBtn.dataset.pay || activePayBtn.textContent)) ||
     document.getElementById('custPayment')?.value ||
