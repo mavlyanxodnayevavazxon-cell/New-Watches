@@ -183,14 +183,15 @@ def receive_order():
         f"💰 <b>Jami summa:</b> {total:,} so'm".replace(",", " ")
     )
 
-    try:
-        if "BU_YERGA" not in BOT_TOKEN and "BU_YERGA" not in ADMIN_CHAT_ID:
-            tg_send_message(ADMIN_CHAT_ID, admin_msg)
-                    if tg_user.get("id"):
+try:
+    if "BU_YERGA" not in BOT_TOKEN and "BU_YERGA" not in ADMIN_CHAT_ID:
+        tg_send_message(ADMIN_CHAT_ID, admin_msg)
+
+            if tg_user.get("id"):
             if payment_url:
                 pay_markup = {"inline_keyboard": [[{"text": "💳 To'lovni amalga oshirish", "url": payment_url}]]}
                 requests.post(
-                    "https://telegram.org" + BOT_TOKEN + "/sendMessage",
+                    "https://api.telegram.org/bot" + BOT_TOKEN + "/sendMessage",
                     json={
                         "chat_id": tg_user["id"],
                         "text": f"💳 <b>Buyurtma #{order_id} tayyor!</b>\n\nJami summa: <b>{total:,} so'm</b>\nTo'lovni yakunlash uchun quyidagi tugmani bosing:".replace(",", " "),
@@ -204,6 +205,7 @@ def receive_order():
                     tg_user["id"],
                     f"✅ <b>Buyurtmangiz qabul qilindi!</b>\n\nTez orada <b>New Watches</b> menejeri siz bilan bog'lanadi.\nJami: {total:,} so'm".replace(",", " ")
                 )
+
 
     except Exception as e:
         return jsonify({"ok": False, "error": str(e)}), 500
