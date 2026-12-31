@@ -2281,11 +2281,15 @@ async function submitOrder() {
   const phone = document.getElementById('custPhone').value.trim();
   const region = document.getElementById('custRegion').value;
   const address = document.getElementById('custAddress').value.trim();
+  const activePayBtn = document.querySelector('.pay-btn.active');
+  const activePayBtn = document.querySelector('.pay-btn.active');
   const payment = (
-    (typeof selectedPayment !== 'undefined' && selectedPayment) ||
+    (activePayBtn && (activePayBtn.dataset.pay || activePayBtn.textContent)) ||
     document.getElementById('custPayment')?.value ||
-    ''
+    'naqd'
   ).trim().toLowerCase();
+  
+
 
   if (!name || phone.length < 7) { showToast(t().errForm); return; }
         if (!cart || cart.length === 0) {
@@ -2365,13 +2369,14 @@ async function submitOrder() {
     };
       let selectedPayment = 'naqd';
 
-      function selectPayType(btn, value) {
-  document.querySelectorAll('.pay-btn').forEach(b => {
-    b.style.borderColor = 'rgba(255,255,255,0.15)';
-    b.style.background = 'rgba(255,255,255,0.04)';
-  });
-  btn.style.borderColor = '#e5c158';
-  btn.style.background = 'rgba(229, 193, 88, 0.14)';
+  function selectPayType(btn, value) {
+    selectedPayment = value;    
+    document.querySelectorAll('.pay-btn').forEach(b => {
+      b.style.borderColor = 'rgba(255,255,255,0.15)';
+      b.style.background = 'rgba(255,255,255,0.04)';
+    });
+    btn.style.borderColor = '#e5c158';
+    btn.style.background = 'rgba(229, 193, 88, 0.14)';
 
   const sel = document.getElementById('custPayment');
   if (sel) sel.value = value;
