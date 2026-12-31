@@ -188,23 +188,23 @@ try:
         tg_send_message(ADMIN_CHAT_ID, admin_msg)
 
         if tg_user.get("id"):
-        if payment_url:
-            pay_markup = {"inline_keyboard": [[{"text": "💳 To'lovni amalga oshirish", "url": payment_url}]]}
-            requests.post(
-                "https://api.telegram.org/bot" + BOT_TOKEN + "/sendMessage",
-                json={
-                    "chat_id": tg_user["id"],
-                    "text": f"💳 <b>Buyurtma #{order_id} tayyor!</b>\n\nJami summa: <b>{total:,} so'm</b>\nTo'lovni yakunlash uchun quyidagi tugmani bosing:".replace(",", " "),
-                    "parse_mode": "HTML",
-                    "reply_markup": pay_markup
-                },
-                timeout=10
-            )
-        else:
-            tg_send_message(
-                tg_user["id"],
-                f"✅ <b>Buyurtmangiz qabul qilindi!</b>\n\nTez orada <b>New Watches</b> menejeri siz bilan bog'lanadi.\nJami: {total:,} so'm".replace(",", " ")
-            )
+            if payment_url:
+                pay_markup = {"inline_keyboard": [[{"text": "💳 To'lovni amalga oshirish", "url": payment_url}]]}
+                requests.post(
+                    "https://api.telegram.org/bot" + BOT_TOKEN + "/sendMessage",
+                    json={
+                        "chat_id": tg_user["id"],
+                        "text": f"💳 <b>Buyurtma #{order_id} tayyor!</b>\n\nJami summa: <b>{total:,} so'm</b>\nTo'lovni yakunlash uchun quyidagi tugmani bosing:".replace(",", " "),
+                        "parse_mode": "HTML",
+                        "reply_markup": pay_markup
+                    },
+                    timeout=10
+                )
+            else:
+                tg_send_message(
+                    tg_user["id"],
+                    f"✅ <b>Buyurtmangiz qabul qilindi!</b>\n\nTez orada <b>New Watches</b> menejeri siz bilan bog'lanadi.\nJami: {total:,} so'm".replace(",", " ")
+                )
 
 
     except Exception as e:
