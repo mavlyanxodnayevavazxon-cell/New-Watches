@@ -189,7 +189,7 @@ try:
 
         if tg_user.get("id"):
             if payment_url:
-                pay_markup = {"inline_keyboard": [[{"text": "💳 To'lovni amalga oshirish", "url": payment_url}]]}
+                pay_markup = {"inline_keyboard": [[{"text": "💳 To'lovni amalga oshirish", "url": payment_url}]]} 
                 requests.post(
                     "https://api.telegram.org/bot" + BOT_TOKEN + "/sendMessage",
                     json={
