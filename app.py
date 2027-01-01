@@ -211,7 +211,7 @@ try:
     except Exception as e:
         return jsonify({"ok": False, "error": str(e)}), 500
 
-        return jsonify({"ok": True, "order_id": order_id, "payment_url": payment_url})
+    return jsonify({"ok": True, "order_id": order_id, "payment_url": payment_url})
 
 
 @app.route("/api/payme", methods=["POST"])
