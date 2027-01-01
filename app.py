@@ -206,6 +206,7 @@ def receive_order():
 
 
 
+@app.route("/", methods=["POST"])
 @app.route("/api/payme", methods=["POST"])
 def payme_webhook():
     auth = request.headers.get("Authorization", "")
