@@ -202,8 +202,8 @@ try:
                 )
 
             else:
-            ok_text = f"✅ <b>Buyurtmangiz qabul qilindi!</b>\nJami: {total:,} so'm".replace(",", " ")
-            tg_send_message(tg_user["id"], ok_text)
+                ok_text = f"✅ <b>Buyurtmangiz qabul qilindi!</b>\nJami: {total:,} so'm".replace(",", " ")
+                tg_send_message(tg_user["id"], ok_text)
 
     
 
