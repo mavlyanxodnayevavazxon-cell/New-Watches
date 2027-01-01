@@ -183,7 +183,7 @@ def receive_order():
         f"💰 <b>Jami summa:</b> {total:,} so'm".replace(",", " ")
     )
 
-try:
+
     if "BU_YERGA" not in BOT_TOKEN and "BU_YERGA" not in ADMIN_CHAT_ID:
         tg_send_message(ADMIN_CHAT_ID, admin_msg)
 
@@ -200,8 +200,7 @@ try:
                 ok_text = f"✅ <b>Buyurtmangiz qabul qilindi!</b>\nJami: {total:,} so'm".replace(",", " ")
                 tg_send_message(tg_user["id"], ok_text)
 
-    except Exception as e:
-        return jsonify({"ok": False, "error": str(e)}), 500
+
 
     return jsonify({"ok": True, "order_id": order_id, "payment_url": payment_url})
 
