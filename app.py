@@ -189,29 +189,22 @@ try:
 
         if tg_user.get("id"):
             if payment_url:
-                pay_markup = {"inline_keyboard": [[{"text": "💳 To'lovni amalga oshirish", "url": payment_url}]]} 
+                pay_markup = {"inline_keyboard": [[{"text": "💳 To'lovni amalga oshirish", "url": payment_url}]]}
+                msg_text = f"💳 <b>Buyurtma #{order_id}</b>\nJami: <b>{total:,} so'm</b>".replace(",", " ")
                 requests.post(
-                    "https://api.telegram.org/bot" + BOT_TOKEN + "/sendMessage",
-                    json={
-                        "chat_id": tg_user["id"],
-                        "text": f"💳 <b>Buyurtma #{order_id} tayyor!</b>\n\nJami summa: <b>{total:,} so'm</b>\nTo'lovni yakunlash uchun quyidagi tugmani bosing:".replace(",", " "),
-                        "parse_mode": "HTML",
-                        "reply_markup": pay_markup
-                    },
+                    "https://" + "api.telegram.org/bot" + BOT_TOKEN + "/sendMessage",
+                    json={"chat_id": tg_user["id"], "text": msg_text, "parse_mode": "HTML", "reply_markup": pay_markup},
                     timeout=10
                 )
-
             else:
                 ok_text = f"✅ <b>Buyurtmangiz qabul qilindi!</b>\nJami: {total:,} so'm".replace(",", " ")
                 tg_send_message(tg_user["id"], ok_text)
-
-    
-
 
     except Exception as e:
         return jsonify({"ok": False, "error": str(e)}), 500
 
     return jsonify({"ok": True, "order_id": order_id, "payment_url": payment_url})
+
 
 
 @app.route("/api/payme", methods=["POST"])
